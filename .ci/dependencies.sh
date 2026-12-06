@@ -18,3 +18,4 @@ pacman -Su --noconfirm
 
 # Install project dependencies
 # Keep the original package list here.
+pacman -S --needed --noconfirm
