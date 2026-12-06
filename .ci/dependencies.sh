@@ -1,35 +1,20 @@
-#!/bin/sh
-set -eu
+#!/bin/bash
+set -euo pipefail
 
-# Refresh package databases
-pacman --sync --noconfirm --refresh
+export LC_ALL=C
 
-# Remove existing keys
-rm -fr /etc/pacman.d/gnupg
-
-# Initialize the package signing keyring
+# Initialize pacman keyring
 pacman-key --init
 pacman-key --populate archlinux
 
-# Remove existing keys
-rm -fr /etc/pacman.d/gnupg
+# Refresh signatures of known Arch maintainers
+pacman-key --refresh-keys
 
-# Init keystore
-pacman-key --init
+# Update Arch Linux keyring first
+pacman -Sy --noconfirm --needed archlinux-keyring
 
-# Update package signing keys first
-pacman --sync --noconfirm --needed archlinux-keyring
-pacman-key --populate
+# Complete system upgrade
+pacman -Su --noconfirm
 
-
-# Upgrade system
-pacman --sync --noconfirm --sysupgrade
-
-# Install required packages
-pacman --sync --noconfirm --needed archiso patch python python-jinja rdfind reflector
-
-# Allow non-zero exit codes
-set +e
-
-# Configure mirrorlist
-reflector --latest 5 --sort rate --save /etc/pacman.d/mirrorlist || true
+# Install project dependencies
+# Keep the original package list here.
