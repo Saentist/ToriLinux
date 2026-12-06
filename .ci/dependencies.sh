@@ -1,4 +1,3 @@
-
 #!/bin/bash
 set -euo pipefail
 
@@ -8,11 +7,11 @@ echo "==> Initializing pacman keyring"
 pacman-key --init
 pacman-key --populate archlinux
 
-echo "==> Updating Arch Linux keyring"
-pacman -Sy --noconfirm --needed archlinux-keyring
+echo "==> Refreshing repository databases and updating keyring"
+pacman -Syy --noconfirm archlinux-keyring
 
-echo "==> Upgrading system"
-pacman -Su --noconfirm
+echo "==> Performing full system upgrade"
+pacman -Syyu --noconfirm
 
 echo "==> Installing ToriLinux dependencies"
 pacman -S --needed --noconfirm \
@@ -40,5 +39,14 @@ for cmd in patch rdfind git python mkarchiso rsync mksquashfs; do
         exit 1
     fi
 done
+
+echo "==> Checking Python Jinja2"
+python -c "import jinja2; print('Jinja2:', jinja2.__version__)"
+
+echo "==> Checking Arch Linux keyring"
+pacman -Q archlinux-keyring
+
+echo "==> Checking repository package versions"
+pacman -Si desktop-file-utils libxkbcommon json-glib
 
 echo "==> Dependency installation successful"
