@@ -1,21 +1,43 @@
+
 #!/bin/bash
 set -euo pipefail
 
 export LC_ALL=C
 
-# Initialize pacman keyring
+echo "==> Initializing pacman keyring"
 pacman-key --init
 pacman-key --populate archlinux
 
-# Refresh signatures of known Arch maintainers
-pacman-key --refresh-keys
-
-# Update Arch Linux keyring first
+echo "==> Updating Arch Linux keyring"
 pacman -Sy --noconfirm --needed archlinux-keyring
 
-# Complete system upgrade
+echo "==> Upgrading system"
 pacman -Su --noconfirm
 
-# Install project dependencies
-# Keep the original package list here.
-pacman -S --needed --noconfirm
+echo "==> Installing ToriLinux dependencies"
+pacman -S --needed --noconfirm \
+    archiso \
+    patch \
+    rdfind \
+    git \
+    python \
+    python-pip \
+    base-devel \
+    rsync \
+    squashfs-tools \
+    dosfstools \
+    e2fsprogs \
+    mtools \
+    grub \
+    syslinux
+
+echo "==> Checking required commands"
+
+for cmd in patch rdfind git python mkarchiso rsync mksquashfs; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "ERROR: Missing dependency: $cmd"
+        exit 1
+    fi
+done
+
+echo "==> Dependency installation successful"
