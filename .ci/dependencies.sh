@@ -7,11 +7,20 @@ pacman --sync --noconfirm --refresh
 # Remove existing keys
 rm -fr /etc/pacman.d/gnupg
 
++# Initialize the package signing keyring
++pacman-key --init
++pacman-key --populate archlinux
++
+# Remove existing keys
+rm -fr /etc/pacman.d/gnupg
+
 # Init keystore
 pacman-key --init
 
-# Populate keystore
+# Update package signing keys first
+pacman --sync --noconfirm --needed archlinux-keyring
 pacman-key --populate
+
 
 # Upgrade system
 pacman --sync --noconfirm --sysupgrade
