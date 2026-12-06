@@ -21,6 +21,7 @@ pacman -S --needed --noconfirm \
     rdfind \
     git \
     python \
+    python-jinja \
     python-pip \
     base-devel \
     rsync \
